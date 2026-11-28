@@ -12,4 +12,6 @@ python3 -m http.server 8000
 
 ## Estrutura
 
-Tudo fica em um arquivo só, o `index.html`: o HTML, o CSS (no `<style>`), os dados de exemplo e a lógica (nos `<script>`) e o logo (embutido como imagem SVG). Só o Chart.js, usado nos gráficos, vem de fora, pelo CDN do jsDelivr.
+O app inteiro é um arquivo só, o `index.html`, sem nenhuma dependência externa: o HTML, o CSS, os dados de exemplo, a lógica, o logo (embutido como imagem SVG) e o Chart.js v4.4.7 (licença MIT), que desenha os gráficos. Funciona até sem internet. As fontes são as do próprio sistema.
+
+Para publicar, basta subir o `index.html` em qualquer hospedagem de site estático.
