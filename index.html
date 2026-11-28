@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BolsoEstágio — Controle de bolsa e auxílios</title>
+  <title>BolsoEstágio — Controle de bolsa e metas</title>
   <link rel="icon" type="image/svg+xml" href="logo.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Atalhos de cenários prontos (sem aviso) -->
+  <!-- Atalhos de cenários prontos -->
   <div class="scenario-bar">
     <div class="container scenario-bar-inner">
       <div class="scenario-actions">
@@ -77,7 +77,10 @@
     + Lançar
   </button>
 
-  <!-- Modal de Novo / Editar Lançamento -->
+  <!-- Região de avisos e desfazer (Toast) -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Modal 1: Novo / Editar Lançamento -->
   <div class="modal-backdrop" id="modal-lancamento" hidden>
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
       <div class="modal-header">
@@ -97,15 +100,18 @@
 
         <div class="form-grid-2">
           <div class="form-row">
-            <label for="input-valor">Valor (R$)</label>
-            <input
-              type="number"
-              id="input-valor"
-              step="0.01"
-              min="0.01"
-              placeholder="0,00"
-              required
-            />
+            <label for="input-valor">Valor</label>
+            <div class="money-input-wrap">
+              <span class="money-prefix" aria-hidden="true">R$</span>
+              <input
+                type="text"
+                id="input-valor"
+                inputmode="decimal"
+                data-money-mask="true"
+                placeholder="0,00"
+                required
+              />
+            </div>
           </div>
 
           <div class="form-row">
@@ -168,6 +174,238 @@
           <button type="submit" class="btn-primary">Salvar</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Modal 2: Criar / Editar Meta -->
+  <div class="modal-backdrop" id="modal-meta" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-meta-title">
+      <div class="modal-header">
+        <h2 id="modal-meta-title">Nova meta</h2>
+        <button type="button" class="icon-btn" data-action="close-modal" aria-label="Fechar janela">Fechar</button>
+      </div>
+
+      <p class="help-tip">
+        Uma meta separa um pedaço da sua bolsa para um objetivo específico, como comprar um notebook ou montar sua reserva.
+      </p>
+
+      <form id="form-meta" novalidate>
+        <input type="hidden" id="meta-form-id" value="" />
+
+        <div class="form-row">
+          <label for="meta-form-titulo">Nome da meta</label>
+          <input
+            type="text"
+            id="meta-form-titulo"
+            maxlength="45"
+            placeholder="Ex.: Notebook para estágio, Reserva..."
+            required
+          />
+          <p class="field-error" id="err-meta-form-titulo" hidden></p>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-row">
+            <label for="meta-form-alvo">Quanto você quer juntar?</label>
+            <div class="money-input-wrap">
+              <span class="money-prefix" aria-hidden="true">R$</span>
+              <input
+                type="text"
+                id="meta-form-alvo"
+                inputmode="decimal"
+                data-money-mask="true"
+                placeholder="0,00"
+                required
+              />
+            </div>
+            <p class="field-error" id="err-meta-form-alvo" hidden></p>
+          </div>
+
+          <div class="form-row">
+            <label for="meta-form-prazo">Prazo (opcional)</label>
+            <input type="month" id="meta-form-prazo" />
+            <span class="field-hint">Deixe vazio para ir sem pressa.</span>
+          </div>
+        </div>
+
+        <div id="meta-pace-preview" class="help-tip" hidden></div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" data-action="close-modal">Cancelar</button>
+          <button type="submit" class="btn-primary">Salvar meta</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 3: Guardar / Retirar / Editar Movimentação da Meta -->
+  <div class="modal-backdrop" id="modal-meta-mov" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-mov-title">
+      <div class="modal-header">
+        <h2 id="modal-mov-title">Guardar na meta</h2>
+        <button type="button" class="icon-btn" data-action="close-modal" aria-label="Fechar janela">Fechar</button>
+      </div>
+
+      <!-- Reconhecer em vez de lembrar: saldos visíveis aqui -->
+      <div class="context-strip" id="mov-context-strip"></div>
+
+      <form id="form-meta-mov" novalidate>
+        <input type="hidden" id="mov-meta-id" value="" />
+        <input type="hidden" id="mov-edit-id" value="" />
+
+        <div class="segmented" role="group" aria-label="Ação na meta">
+          <button type="button" class="seg-btn is-active" data-mov-tipo="deposito">Guardar na meta</button>
+          <button type="button" class="seg-btn" data-mov-tipo="retirada">Tirar da meta</button>
+        </div>
+        <input type="hidden" id="mov-tipo" value="deposito" />
+
+        <div class="form-row">
+          <label for="mov-valor">Valor</label>
+          <div class="money-input-wrap">
+            <span class="money-prefix" aria-hidden="true">R$</span>
+            <input
+              type="text"
+              id="mov-valor"
+              inputmode="decimal"
+              data-money-mask="true"
+              placeholder="0,00"
+              required
+            />
+          </div>
+          <p class="field-error" id="err-mov-valor" hidden></p>
+          <p class="field-hint" id="mov-soft-warn" hidden></p>
+        </div>
+
+        <!-- Atalhos de valor rápido (Eficiência) -->
+        <div class="chip-group quick-amounts" id="mov-quick-chips"></div>
+
+        <div class="form-grid-2">
+          <div class="form-row">
+            <label for="mov-desc">Motivo</label>
+            <input
+              type="text"
+              id="mov-desc"
+              maxlength="50"
+              placeholder="Ex.: Sobrou da bolsa, emergência..."
+              required
+            />
+            <p class="field-error" id="err-mov-desc" hidden></p>
+          </div>
+
+          <div class="form-row">
+            <label for="mov-data">Data</label>
+            <input type="date" id="mov-data" required />
+            <p class="field-error" id="err-mov-data" hidden></p>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" data-action="close-modal">Cancelar</button>
+          <button type="submit" class="btn-primary" id="mov-submit-btn">Confirmar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 4: Editar Bolsa e Auxílios -->
+  <div class="modal-backdrop" id="modal-bolsa" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-bolsa-title">
+      <div class="modal-header">
+        <h2 id="modal-bolsa-title">Editar bolsa e auxílios</h2>
+        <button type="button" class="icon-btn" data-action="close-modal" aria-label="Fechar janela">Fechar</button>
+      </div>
+
+      <p class="help-tip">
+        A bolsa é o seu dinheiro livre. Vale-Refeição (VR) e Vale-Transporte (VT) ficam separados para você não confundir na hora de gastar.
+      </p>
+
+      <form id="form-perfil" novalidate>
+        <div class="form-row">
+          <label for="cfg-nome">Seu nome</label>
+          <input type="text" id="cfg-nome" maxlength="40" required />
+          <p class="field-error" id="err-cfg-nome" hidden></p>
+        </div>
+
+        <div class="form-row">
+          <label for="cfg-area">Estágio / curso</label>
+          <input type="text" id="cfg-area" maxlength="50" required />
+          <p class="field-error" id="err-cfg-area" hidden></p>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-row">
+            <label for="cfg-bolsa">Valor da bolsa</label>
+            <div class="money-input-wrap">
+              <span class="money-prefix" aria-hidden="true">R$</span>
+              <input
+                type="text"
+                id="cfg-bolsa"
+                inputmode="decimal"
+                data-money-mask="true"
+                placeholder="0,00"
+                required
+              />
+            </div>
+            <p class="field-error" id="err-cfg-bolsa" hidden></p>
+          </div>
+
+          <div class="form-row">
+            <label for="cfg-dia">Dia que cai na conta</label>
+            <input type="number" id="cfg-dia" inputmode="numeric" min="1" max="31" required />
+            <p class="field-error" id="err-cfg-dia" hidden></p>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-row">
+            <label for="cfg-vr">Vale-Refeição / VA</label>
+            <div class="money-input-wrap">
+              <span class="money-prefix" aria-hidden="true">R$</span>
+              <input
+                type="text"
+                id="cfg-vr"
+                inputmode="decimal"
+                data-money-mask="true"
+                placeholder="0,00"
+              />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <label for="cfg-vt">Vale-Transporte</label>
+            <div class="money-input-wrap">
+              <span class="money-prefix" aria-hidden="true">R$</span>
+              <input
+                type="text"
+                id="cfg-vt"
+                inputmode="decimal"
+                data-money-mask="true"
+                placeholder="0,00"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" data-action="close-modal">Cancelar</button>
+          <button type="submit" class="btn-primary">Salvar bolsa</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 5: Confirmação antes de excluir -->
+  <div class="modal-backdrop" id="modal-confirm" hidden>
+    <div class="modal-card modal-card-sm" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-desc">
+      <div class="modal-header">
+        <h2 id="confirm-title">Confirmar exclusão</h2>
+        <button type="button" class="icon-btn" data-action="close-modal" aria-label="Fechar">Fechar</button>
+      </div>
+      <p id="confirm-desc" class="confirm-text"></p>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" data-action="close-modal">Cancelar</button>
+        <button type="button" class="btn-danger" id="btn-confirm-ok">Excluir</button>
+      </div>
     </div>
   </div>
 

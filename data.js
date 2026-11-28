@@ -26,13 +26,13 @@
   }
 
   const CATEGORIES = [
-    { id: "alimentacao", nome: "Bandejão & Lanches", cor: "#16a34a", tipo: "despesa" },
+    { id: "alimentacao", nome: "Bandejão & Lanches", cor: "#15803d", tipo: "despesa" },
     { id: "faculdade", nome: "Faculdade & Material", cor: "#0369a1", tipo: "despesa" },
-    { id: "transporte", nome: "Transporte", cor: "#0ea5e9", tipo: "despesa" },
-    { id: "fixos", nome: "Contas Fixas", cor: "#d97706", tipo: "despesa" },
-    { id: "lazer", nome: "Rolê & Assinaturas", cor: "#dc2626", tipo: "despesa" },
-    { id: "outros", nome: "Outros Gastos", cor: "#64748b", tipo: "despesa" },
-    { id: "freela", nome: "Freela / Bico", cor: "#16a34a", tipo: "receita" },
+    { id: "transporte", nome: "Transporte", cor: "#0284c7", tipo: "despesa" },
+    { id: "fixos", nome: "Contas Fixas", cor: "#b45309", tipo: "despesa" },
+    { id: "lazer", nome: "Rolê & Assinaturas", cor: "#b91c1c", tipo: "despesa" },
+    { id: "outros", nome: "Outros Gastos", cor: "#475569", tipo: "despesa" },
+    { id: "freela", nome: "Freela / Bico", cor: "#15803d", tipo: "receita" },
     { id: "reembolso", nome: "Reembolso / Ajuda", cor: "#0369a1", tipo: "receita" }
   ];
 
@@ -114,31 +114,50 @@
           valorVT: 180,
           ocultarValores: false
         },
-        meta: {
-          titulo: "Reserva para emergências",
-          valorAlvo: 800
-        },
-        metaMovimentos: [
+        metas: [
           {
-            id: "mm-ap-1",
-            tipo: "deposito",
-            valor: 200,
-            descricao: "Sobra do mês passado",
-            data: dateInMonth(-1, 28)
+            id: "meta-ap-1",
+            titulo: "Reserva para emergências",
+            valorAlvo: 800,
+            prazo: ymWithOffset(4),
+            movimentos: [
+              {
+                id: "mm-ap-1",
+                tipo: "deposito",
+                valor: 150,
+                descricao: "Sobra do mês passado",
+                data: dateInMonth(-1, 28)
+              },
+              {
+                id: "mm-ap-2",
+                tipo: "deposito",
+                valor: 60,
+                descricao: "Separei da bolsa",
+                data: dateInMonth(0, 6)
+              },
+              {
+                id: "mm-ap-3",
+                tipo: "retirada",
+                valor: 50,
+                descricao: "Remédio na farmácia",
+                data: dateInMonth(0, 12)
+              }
+            ]
           },
           {
-            id: "mm-ap-2",
-            tipo: "deposito",
-            valor: 60,
-            descricao: "Reserva da bolsa",
-            data: dateInMonth(0, 6)
-          },
-          {
-            id: "mm-ap-3",
-            tipo: "retirada",
-            valor: 50,
-            descricao: "Remédio na farmácia",
-            data: dateInMonth(0, 12)
+            id: "meta-ap-2",
+            titulo: "Fone para reuniões",
+            valorAlvo: 200,
+            prazo: ymWithOffset(0),
+            movimentos: [
+              {
+                id: "mm-ap-4",
+                tipo: "deposito",
+                valor: 200,
+                descricao: "Freela de social media",
+                data: dateInMonth(-1, 18)
+              }
+            ]
           }
         ],
         lancamentos: [
@@ -224,16 +243,12 @@
           valorVT: 200,
           ocultarValores: false
         },
-        meta: {
-          titulo: "Primeira reserva do estágio",
-          valorAlvo: 1000
-        },
-        metaMovimentos: [],
+        metas: [],
         lancamentos: []
       };
     }
 
-    // Cenário padrão
+    // Cenário padrão: metas em 3 estágios (começando, no meio, concluída)
     return {
       perfil: {
         nome: "Lucas Andrade",
@@ -244,31 +259,65 @@
         valorVT: 220,
         ocultarValores: false
       },
-      meta: {
-        titulo: "Reserva do estágio",
-        valorAlvo: 1200
-      },
-      metaMovimentos: [
+      metas: [
         {
-          id: "mm-pd-1",
-          tipo: "deposito",
-          valor: 300,
-          descricao: "Guardado dos meses anteriores",
-          data: dateInMonth(-1, 25)
+          id: "meta-pd-1",
+          titulo: "Notebook para estágio",
+          valorAlvo: 2400,
+          prazo: ymWithOffset(5),
+          movimentos: [
+            {
+              id: "mm-pd-1",
+              tipo: "deposito",
+              valor: 1100,
+              descricao: "Economias dos últimos meses",
+              data: dateInMonth(-1, 20)
+            },
+            {
+              id: "mm-pd-2",
+              tipo: "deposito",
+              valor: 200,
+              descricao: "Separei ao receber a bolsa",
+              data: dateInMonth(0, 6)
+            },
+            {
+              id: "mm-pd-3",
+              tipo: "retirada",
+              valor: 50,
+              descricao: "Taxa de prova na faculdade",
+              data: dateInMonth(0, 14)
+            }
+          ]
         },
         {
-          id: "mm-pd-2",
-          tipo: "deposito",
-          valor: 200,
-          descricao: "Separei ao receber a bolsa",
-          data: dateInMonth(0, 6)
+          id: "meta-pd-2",
+          titulo: "Viagem de férias",
+          valorAlvo: 1500,
+          prazo: ymWithOffset(6),
+          movimentos: [
+            {
+              id: "mm-pd-4",
+              tipo: "deposito",
+              valor: 150,
+              descricao: "Parte do freela",
+              data: dateInMonth(0, 9)
+            }
+          ]
         },
         {
-          id: "mm-pd-3",
-          tipo: "retirada",
-          valor: 50,
-          descricao: "Taxa de prova na faculdade",
-          data: dateInMonth(0, 14)
+          id: "meta-pd-3",
+          titulo: "Reserva do primeiro mês",
+          valorAlvo: 500,
+          prazo: "",
+          movimentos: [
+            {
+              id: "mm-pd-5",
+              tipo: "deposito",
+              valor: 500,
+              descricao: "Meta batida no mês passado",
+              data: dateInMonth(-1, 10)
+            }
+          ]
         }
       ],
       lancamentos: [
