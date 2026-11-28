@@ -1,5 +1,5 @@
 /* =========================================================
-   Tokens de cor — Base claro/escuro inspirada no MeuBolso
+   Tokens de cor — Somente Tema Claro (cores do MeuBolso)
    ========================================================= */
 :root {
   --bg: #f4f5f3;
@@ -28,28 +28,6 @@
   --font-display: "Space Grotesk", system-ui, sans-serif;
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
-}
-
-[data-theme="dark"] {
-  --bg: #0f1110;
-  --surface: #181b19;
-  --surface-alt: #212623;
-  --border: #2b312d;
-
-  --text: #f1f4f1;
-  --text-muted: #9aa39c;
-
-  --primary: #22c55e;
-  --primary-hover: #16a34a;
-  --primary-soft: rgba(34, 197, 94, 0.16);
-  --primary-text: #86efac;
-
-  --danger: #f87171;
-  --danger-soft: rgba(248, 113, 113, 0.16);
-  --warning: #fbbf24;
-  --warning-soft: rgba(251, 191, 36, 0.16);
-  --benefit: #38bdf8;
-  --benefit-soft: rgba(56, 189, 248, 0.16);
 }
 
 /* =========================================================
@@ -95,35 +73,27 @@ select {
 
 .container {
   width: 100%;
-  max-width: 920px;
+  max-width: 1020px;
   margin: 0 auto;
   padding: 0 16px;
 }
 
 /* =========================================================
-   Barra de Demonstração
+   Atalhos de Cenário
    ========================================================= */
-.demo-bar {
+.scenario-bar {
   background: var(--surface-alt);
   border-bottom: 1px solid var(--border);
-  font-size: 12px;
 }
 
-.demo-bar-inner {
+.scenario-bar-inner {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding-top: 8px;
-  padding-bottom: 8px;
+  justify-content: flex-end;
+  padding-top: 7px;
+  padding-bottom: 7px;
 }
 
-.demo-label {
-  color: var(--text-muted);
-}
-
-.demo-actions {
+.scenario-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
@@ -144,7 +114,7 @@ select {
 }
 
 /* =========================================================
-   Cabeçalho e Abas
+   Cabeçalho, Logo e Abas
    ========================================================= */
 .app-header {
   background: var(--surface);
@@ -159,27 +129,24 @@ select {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding-top: 14px;
-  padding-bottom: 12px;
+  padding-top: 12px;
+  padding-bottom: 10px;
 }
 
 .brand {
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
 }
 
-.brand-mark {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 8px;
-  background: var(--primary);
-  color: #ffffff;
-  font-family: var(--font-mono);
-  font-weight: 600;
-  font-size: 14px;
+.brand-logo {
+  width: 40px;
+  height: 40px;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+  flex-shrink: 0;
+  display: block;
 }
 
 .brand-title {
@@ -190,12 +157,16 @@ select {
 .brand-sub {
   font-size: 12px;
   color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .header-controls {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-shrink: 0;
 }
 
 .icon-btn {
@@ -237,10 +208,19 @@ select {
   cursor: pointer;
 }
 
+.btn-secondary:hover {
+  border-color: var(--text-muted);
+}
+
 .tabs {
   display: flex;
-  gap: 6px;
-  padding-bottom: 0;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tabs::-webkit-scrollbar {
+  display: none;
 }
 
 .tab-btn {
@@ -252,6 +232,7 @@ select {
   font-weight: 600;
   color: var(--text-muted);
   cursor: pointer;
+  white-space: nowrap;
 }
 
 .tab-btn.is-active {
@@ -279,9 +260,10 @@ select {
 
 .section-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
   margin-bottom: 14px;
 }
 
@@ -295,71 +277,79 @@ select {
 }
 
 /* =========================================================
-   Hero — Fôlego do Mês (protagonista)
+   Seletor de Mês & 4 Cards do Dashboard
    ========================================================= */
-.hero-card {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.hero-top {
+.month-toolbar {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: 14px;
+  gap: 12px;
 }
 
-.hero-eyebrow {
+.month-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 4px 6px;
+}
+
+.month-label {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 14px;
+  min-width: 136px;
+  text-align: center;
+  text-transform: capitalize;
+}
+
+.summary-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.kpi-label {
   font-size: 12px;
   font-weight: 600;
+  color: var(--text-muted);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
+}
+
+.kpi-value {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.kpi-value.is-positive { color: var(--primary); }
+.kpi-value.is-danger { color: var(--danger); }
+.kpi-value.is-benefit { color: var(--benefit); }
+
+.kpi-sub {
+  font-size: 12px;
   color: var(--text-muted);
 }
 
-.hero-amount {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  font-size: clamp(28px, 5vw, 38px);
-  font-weight: 600;
-  line-height: 1.1;
-  margin-top: 4px;
-}
-
-.hero-amount.is-positive {
-  color: var(--primary);
-}
-
-.hero-amount.is-warning {
-  color: var(--warning);
-}
-
-.hero-amount.is-negative {
-  color: var(--danger);
-}
-
-.pace-pill {
-  background: var(--primary-soft);
-  color: var(--primary-text);
-  border-radius: 8px;
-  padding: 10px 14px;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.pace-pill.is-warning {
-  background: var(--warning-soft);
-  color: var(--warning);
-}
-
-.pace-pill.is-negative {
-  background: var(--danger-soft);
-  color: var(--danger);
-}
-
-/* Régua de Fôlego do Mês (detalhe-assinatura) */
+/* =========================================================
+   Régua de Fôlego + Auxílios
+   ========================================================= */
 .ruler-box {
   background: var(--surface-alt);
   border: 1px solid var(--border);
@@ -369,7 +359,9 @@ select {
 
 .ruler-labels {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
+  gap: 8px;
   font-size: 12px;
   color: var(--text-muted);
   margin-bottom: 8px;
@@ -380,23 +372,16 @@ select {
   height: 10px;
   background: var(--border);
   border-radius: 99px;
-  overflow: visible;
 }
 
 .ruler-fill {
   height: 100%;
   border-radius: 99px;
   background: var(--primary);
-  transition: width 0.25s ease;
 }
 
-.ruler-fill.is-warning {
-  background: var(--warning);
-}
-
-.ruler-fill.is-negative {
-  background: var(--danger);
-}
+.ruler-fill.is-warning { background: var(--warning); }
+.ruler-fill.is-negative { background: var(--danger); }
 
 .ruler-marker {
   position: absolute;
@@ -408,62 +393,48 @@ select {
   transform: translateX(-50%);
 }
 
-.formula-line {
-  font-size: 13px;
-  color: var(--text-muted);
-  padding-top: 4px;
-  border-top: 1px dashed var(--border);
-}
-
-/* =========================================================
-   Faixa de Auxílios Carimbados + Guardado
-   ========================================================= */
-.grid-3 {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-}
-
-.mini-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 14px;
+.aux-strip {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
 }
 
-.mini-label {
-  display: flex;
+.aux-pill {
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  font-size: 12px;
-  color: var(--text-muted);
-  font-weight: 600;
-}
-
-.mini-value {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  font-size: 20px;
-  font-weight: 600;
-}
-
-.mini-sub {
-  font-size: 12px;
-  color: var(--text-muted);
+  gap: 8px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 7px 12px;
+  font-size: 13px;
 }
 
 /* =========================================================
-   Listas de Lançamentos e Fixos
+   Gráficos Chart.js
    ========================================================= */
 .grid-2 {
   display: grid;
-  grid-template-columns: 1.2fr 1fr;
+  grid-template-columns: repeat(2, 1fr);
   gap: 16px;
 }
 
+.chart-wrap {
+  position: relative;
+  height: 280px;
+  width: 100%;
+}
+
+.chart-wrap-bar {
+  position: relative;
+  height: 250px;
+  width: 100%;
+}
+
+/* =========================================================
+   Listas e Carimbos
+   ========================================================= */
 .tx-list {
   list-style: none;
   margin: 0;
@@ -477,7 +448,7 @@ select {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 11px 0;
+  padding: 12px 0;
   border-bottom: 1px solid var(--border);
 }
 
@@ -494,15 +465,16 @@ select {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
 }
 
 .tx-title {
   font-weight: 600;
   font-size: 14px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
 }
 
 .tx-meta {
@@ -517,7 +489,7 @@ select {
 .tx-right {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-shrink: 0;
 }
 
@@ -528,15 +500,9 @@ select {
   font-size: 14px;
 }
 
-.tx-value.is-income {
-  color: var(--primary);
-}
+.tx-value.is-income { color: var(--primary); }
+.tx-value.is-expense { color: var(--text); }
 
-.tx-value.is-expense {
-  color: var(--text);
-}
-
-/* Carimbos de origem */
 .stamp {
   display: inline-block;
   font-family: var(--font-mono);
@@ -549,21 +515,12 @@ select {
   border: 1px solid currentColor;
 }
 
-.stamp-bolsa {
-  color: var(--primary);
-  background: var(--primary-soft);
-}
-
+.stamp-bolsa { color: var(--primary); background: var(--primary-soft); }
 .stamp-vr,
-.stamp-vt {
-  color: var(--benefit);
-  background: var(--benefit-soft);
-}
-
-.stamp-credito {
-  color: var(--warning);
-  background: var(--warning-soft);
-}
+.stamp-vt { color: var(--benefit); background: var(--benefit-soft); }
+.stamp-credito { color: var(--warning); background: var(--warning-soft); }
+.stamp-pago { color: var(--primary-text); background: var(--primary-soft); border-color: transparent; }
+.stamp-planejado { color: var(--warning); background: var(--warning-soft); border-style: dashed; }
 
 .btn-xs {
   border: 1px solid var(--border);
@@ -579,20 +536,15 @@ select {
   border-color: var(--primary);
 }
 
-.btn-xs.is-done {
-  background: var(--primary-soft);
-  color: var(--primary-text);
-  border-color: transparent;
-}
-
 .btn-delete {
   background: transparent;
   border: none;
   color: var(--text-muted);
   font-size: 12px;
+  font-weight: 600;
   cursor: pointer;
-  padding: 4px 6px;
-  border-radius: 4px;
+  padding: 4px 7px;
+  border-radius: 5px;
 }
 
 .btn-delete:hover {
@@ -601,12 +553,13 @@ select {
 }
 
 /* =========================================================
-   Análise / Para Onde Foi
+   Filtros do Extrato
    ========================================================= */
-.filter-row {
+.filters-stack {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 16px;
 }
 
 .chip-group {
@@ -631,28 +584,159 @@ select {
   border-color: var(--text);
 }
 
-.insights-list {
+.custom-range-box {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  align-items: flex-end;
   gap: 10px;
-}
-
-.insight-box {
   background: var(--surface-alt);
-  border-left: 3px solid var(--primary);
-  border-radius: 6px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
   padding: 10px 12px;
-  font-size: 14px;
 }
 
-.svg-chart {
-  width: 100%;
-  height: auto;
-  display: block;
+.custom-range-box .form-row {
+  margin-bottom: 0;
+  min-width: 150px;
+}
+
+.period-totals {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.period-box {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
 }
 
 /* =========================================================
-   Formulários, Meta e Minha Bolsa
+   Calendário de Gastos
+   ========================================================= */
+.calendar-layout {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.calendar-weekdays,
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+
+.calendar-weekdays {
+  margin-bottom: 6px;
+}
+
+.calendar-weekday {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding: 4px 0;
+}
+
+.cal-cell {
+  min-height: 68px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s ease;
+}
+
+.cal-cell:hover {
+  border-color: var(--primary);
+}
+
+.cal-cell.is-selected {
+  border: 2px solid var(--primary);
+  background: var(--primary-soft);
+}
+
+.cal-cell.is-today .cal-day-num {
+  background: var(--text);
+  color: #ffffff;
+  border-radius: 99px;
+  padding: 1px 6px;
+}
+
+.cal-cell.is-empty {
+  background: transparent;
+  border-color: transparent;
+  cursor: default;
+}
+
+.cal-day-num {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.cal-dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  width: 100%;
+  margin-top: 4px;
+}
+
+.cal-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 99px;
+}
+
+.cal-dot-pago {
+  background: var(--primary);
+}
+
+.cal-dot-planejado {
+  background: var(--warning-soft);
+  border: 1.5px dashed var(--warning);
+}
+
+.cal-day-total {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.cal-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.cal-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* =========================================================
+   Formulários, Metas e Modal
    ========================================================= */
 .form-row {
   display: flex;
@@ -690,18 +774,6 @@ select {
   gap: 12px;
 }
 
-.checkbox-row {
-  margin-bottom: 10px;
-}
-
-.checkbox-label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 500 !important;
-  cursor: pointer;
-}
-
 .goal-bar {
   height: 12px;
   border-radius: 99px;
@@ -714,48 +786,6 @@ select {
 .goal-fill {
   height: 100%;
   background: var(--primary);
-}
-
-.goal-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 12px;
-}
-
-/* =========================================================
-   Modal + FAB Mobile
-   ========================================================= */
-.modal-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.55);
-  display: grid;
-  place-items: center;
-  padding: 16px;
-  z-index: 50;
-}
-
-.modal-backdrop[hidden] {
-  display: none;
-}
-
-.modal-card {
-  width: 100%;
-  max-width: 460px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 18px;
-  max-height: 92vh;
-  overflow-y: auto;
-}
-
-.modal-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 14px;
 }
 
 .segmented {
@@ -785,6 +815,38 @@ select {
   border: 1px solid var(--border);
 }
 
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  z-index: 50;
+}
+
+.modal-backdrop[hidden] {
+  display: none;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 470px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px;
+  max-height: 92vh;
+  overflow-y: auto;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
 .modal-footer {
   display: flex;
   justify-content: flex-end;
@@ -794,9 +856,12 @@ select {
 
 .form-error {
   color: var(--danger);
+  background: var(--danger-soft);
+  border-radius: 6px;
+  padding: 8px 10px;
   font-size: 13px;
   font-weight: 500;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
 }
 
 .empty-state {
@@ -813,11 +878,36 @@ select {
 /* =========================================================
    Responsividade
    ========================================================= */
-@media (max-width: 720px) {
-  .grid-2,
-  .grid-3,
+@media (max-width: 860px) {
+  .summary-grid-4 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .calendar-layout,
+  .grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .brand-logo {
+    width: 34px;
+    height: 34px;
+  }
+
+  .summary-grid-4,
+  .period-totals,
   .form-grid-2 {
     grid-template-columns: 1fr;
+  }
+
+  .cal-cell {
+    min-height: 54px;
+    padding: 4px;
+  }
+
+  .cal-day-total {
+    display: none;
   }
 
   .header-controls .btn-primary {
@@ -839,7 +929,7 @@ select {
     padding: 13px 20px;
     font-weight: 700;
     font-size: 15px;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
     cursor: pointer;
   }
 }

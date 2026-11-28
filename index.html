@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BolsoEstágio — Controle de bolsa e auxílios</title>
+  <link rel="icon" type="image/svg+xml" href="logo.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -13,11 +14,10 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Faixa discreta de demonstração -->
-  <div class="demo-bar">
-    <div class="container demo-bar-inner">
-      <span class="demo-label">Modo demonstração (salvo localmente no navegador)</span>
-      <div class="demo-actions">
+  <!-- Atalhos de cenários prontos (sem aviso) -->
+  <div class="scenario-bar">
+    <div class="container scenario-bar-inner">
+      <div class="scenario-actions">
         <button type="button" class="demo-btn" data-action="scenario" data-scenario="padrao">Cenário padrão</button>
         <button type="button" class="demo-btn" data-action="scenario" data-scenario="apertado">Mês apertado</button>
         <button type="button" class="demo-btn" data-action="scenario" data-scenario="zerado">Começar do zero</button>
@@ -29,7 +29,13 @@
   <header class="app-header">
     <div class="container header-inner">
       <div class="brand">
-        <span class="brand-mark" aria-hidden="true">B$</span>
+        <img
+          src="logo.svg"
+          alt="Logo BolsoEstágio"
+          class="brand-logo"
+          width="40"
+          height="40"
+        />
         <div>
           <h1 class="brand-title">BolsoEstágio</h1>
           <p class="brand-sub" id="header-user">Estágio em andamento</p>
@@ -48,28 +54,18 @@
           <span id="eye-label">Ocultar R$</span>
         </button>
 
-        <button
-          type="button"
-          class="icon-btn"
-          id="btn-theme"
-          data-action="toggle-theme"
-          title="Alternar tema claro e escuro"
-          aria-label="Alternar tema claro e escuro"
-        >
-          <span id="theme-label">Escuro</span>
-        </button>
-
         <button type="button" class="btn-primary" data-action="open-modal">
           + Lançar
         </button>
       </div>
     </div>
 
-    <!-- Navegação em 3 visões -->
+    <!-- Navegação principal -->
     <nav class="container tabs" aria-label="Seções do painel">
-      <button type="button" class="tab-btn is-active" data-tab="resumo">Resumo do mês</button>
-      <button type="button" class="tab-btn" data-tab="analise">Para onde foi</button>
-      <button type="button" class="tab-btn" data-tab="bolsa">Minha bolsa</button>
+      <button type="button" class="tab-btn is-active" data-tab="dashboard">Dashboard</button>
+      <button type="button" class="tab-btn" data-tab="extrato">Extrato</button>
+      <button type="button" class="tab-btn" data-tab="calendario">Calendário</button>
+      <button type="button" class="tab-btn" data-tab="metas">Metas &amp; Bolsa</button>
     </nav>
   </header>
 
@@ -81,7 +77,7 @@
     + Lançar
   </button>
 
-  <!-- Modal de Novo Lançamento -->
+  <!-- Modal de Novo / Editar Lançamento -->
   <div class="modal-backdrop" id="modal-lancamento" hidden>
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
       <div class="modal-header">
@@ -90,6 +86,8 @@
       </div>
 
       <form id="form-lancamento" novalidate>
+        <input type="hidden" id="input-edit-id" value="" />
+
         <div class="segmented" role="group" aria-label="Tipo de lançamento">
           <button type="button" class="seg-btn is-active" data-tipo="despesa">Gasto</button>
           <button type="button" class="seg-btn" data-tipo="receita">Entrada extra</button>
@@ -97,31 +95,48 @@
 
         <input type="hidden" id="input-tipo" value="despesa" />
 
-        <div class="form-row">
-          <label for="input-valor">Valor (R$)</label>
-          <input
-            type="number"
-            id="input-valor"
-            step="0.01"
-            min="0.01"
-            placeholder="0,00"
-            required
-          />
+        <div class="form-grid-2">
+          <div class="form-row">
+            <label for="input-valor">Valor (R$)</label>
+            <input
+              type="number"
+              id="input-valor"
+              step="0.01"
+              min="0.01"
+              placeholder="0,00"
+              required
+            />
+          </div>
+
+          <div class="form-row">
+            <label for="input-data">Data</label>
+            <input type="date" id="input-data" required />
+          </div>
         </div>
 
         <div class="form-row">
-          <label for="input-titulo">O que foi?</label>
+          <label for="input-titulo">Descrição</label>
           <input
             type="text"
             id="input-titulo"
             maxlength="60"
-            placeholder="Ex.: Bandejão, xerox, freela..."
+            placeholder="Ex.: Bandejão, mensalidade, freela..."
             required
           />
         </div>
 
+        <div class="form-row">
+          <label for="input-local">Onde? (local / estabelecimento)</label>
+          <input
+            type="text"
+            id="input-local"
+            maxlength="50"
+            placeholder="Ex.: Cantina da faculdade, Mercado, Site..."
+          />
+        </div>
+
         <div class="form-row" id="row-fonte">
-          <label>De onde sai esse dinheiro?</label>
+          <label>Origem do dinheiro</label>
           <div class="chip-group" id="fonte-chips">
             <button type="button" class="chip is-active" data-fonte="bolsa">Bolsa</button>
             <button type="button" class="chip" data-fonte="vr">VR / VA</button>
@@ -137,36 +152,26 @@
             <select id="input-categoria"></select>
           </div>
 
-          <div class="form-row">
-            <label for="input-data">Data</label>
-            <input type="date" id="input-data" required />
+          <div class="form-row" id="row-status">
+            <label for="input-status">Situação</label>
+            <select id="input-status">
+              <option value="pago">Já pago</option>
+              <option value="planejado">Planejado / futuro</option>
+            </select>
           </div>
-        </div>
-
-        <div class="form-row checkbox-row" id="row-fixo">
-          <label class="checkbox-label">
-            <input type="checkbox" id="input-recorrente" />
-            <span>Conta fixa mensal (marcar como pendente se ainda vai vencer)</span>
-          </label>
-        </div>
-
-        <div class="form-row checkbox-row" id="row-pendente" hidden>
-          <label class="checkbox-label">
-            <input type="checkbox" id="input-pendente" />
-            <span>Ainda não paguei neste mês (já reserva da bolsa)</span>
-          </label>
         </div>
 
         <p class="form-error" id="form-error" hidden></p>
 
         <div class="modal-footer">
           <button type="button" class="btn-secondary" data-action="close-modal">Cancelar</button>
-          <button type="submit" class="btn-primary">Salvar lançamento</button>
+          <button type="submit" class="btn-primary">Salvar</button>
         </div>
       </form>
     </div>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
   <script defer src="data.js"></script>
   <script defer src="app.js"></script>
 </body>

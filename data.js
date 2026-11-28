@@ -1,11 +1,28 @@
 (function () {
+  function pad2(n) {
+    return String(n).padStart(2, "0");
+  }
+
+  function ymWithOffset(offsetMonths) {
+    const base = new Date();
+    const d = new Date(base.getFullYear(), base.getMonth() + offsetMonths, 1);
+    return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}`;
+  }
+
+  function dateInMonth(offsetMonths, desiredDay) {
+    const base = new Date();
+    const y = base.getFullYear();
+    const m = base.getMonth() + offsetMonths;
+    const maxDay = new Date(y, m + 1, 0).getDate();
+    const day = Math.min(Math.max(1, desiredDay), maxDay);
+    const d = new Date(y, m, day);
+    return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+  }
+
   function isoDaysAgo(daysAgo) {
     const d = new Date();
     d.setDate(d.getDate() - daysAgo);
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, "0");
-    const day = String(d.getDate()).padStart(2, "0");
-    return `${y}-${m}-${day}`;
+    return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
   }
 
   const CATEGORIES = [
@@ -19,6 +36,72 @@
     { id: "reembolso", nome: "Reembolso / Ajuda", cor: "#0369a1", tipo: "receita" }
   ];
 
+  function buildHistoryMonths(prefix, scale) {
+    const offsets = [-1, -2, -3, -4, -5];
+    const items = [];
+    offsets.forEach((off, idx) => {
+      const fator = 1 + (idx % 2 === 0 ? 0.08 : -0.06);
+      items.push(
+        {
+          id: `${prefix}-h-${off}-1`,
+          tipo: "despesa",
+          titulo: "Mensalidade / taxa faculdade",
+          local: "Portal da Faculdade",
+          valor: Math.round(290 * scale),
+          data: dateInMonth(off, 10),
+          categoriaId: "faculdade",
+          fonte: "bolsa",
+          status: "pago"
+        },
+        {
+          id: `${prefix}-h-${off}-2`,
+          tipo: "despesa",
+          titulo: "Internet + celular",
+          local: "Operadora",
+          valor: Math.round(95 * scale),
+          data: dateInMonth(off, 15),
+          categoriaId: "fixos",
+          fonte: "bolsa",
+          status: "pago"
+        },
+        {
+          id: `${prefix}-h-${off}-3`,
+          tipo: "despesa",
+          titulo: "Recarga transporte",
+          local: "App Bilhete Único",
+          valor: Math.round(160 * scale),
+          data: dateInMonth(off, 5),
+          categoriaId: "transporte",
+          fonte: "vt",
+          status: "pago"
+        },
+        {
+          id: `${prefix}-h-${off}-4`,
+          tipo: "despesa",
+          titulo: "Almoços e bandejão",
+          local: "Restaurante Universitário",
+          valor: Math.round(180 * scale * fator),
+          data: dateInMonth(off, 18),
+          categoriaId: "alimentacao",
+          fonte: "vr",
+          status: "pago"
+        },
+        {
+          id: `${prefix}-h-${off}-5`,
+          tipo: "despesa",
+          titulo: "Saída de fim de semana",
+          local: "Shopping / Cinema",
+          valor: Math.round((115 + idx * 18) * scale),
+          data: dateInMonth(off, 22),
+          categoriaId: "lazer",
+          fonte: "credito",
+          status: "pago"
+        }
+      );
+    });
+    return items;
+  }
+
   function getSeedScenario(scenario) {
     if (scenario === "apertado") {
       return {
@@ -29,103 +112,102 @@
           diaPagamento: 5,
           valorVR: 260,
           valorVT: 180,
-          ocultarValores: false,
-          tema: "claro"
+          ocultarValores: false
         },
         meta: {
           titulo: "Reserva para emergências",
-          valorAlvo: 800,
-          valorGuardado: 150,
-          guardadoNoMes: 50
+          valorAlvo: 800
         },
+        metaMovimentos: [
+          {
+            id: "mm-ap-1",
+            tipo: "deposito",
+            valor: 200,
+            descricao: "Sobra do mês passado",
+            data: dateInMonth(-1, 28)
+          },
+          {
+            id: "mm-ap-2",
+            tipo: "deposito",
+            valor: 60,
+            descricao: "Reserva da bolsa",
+            data: dateInMonth(0, 6)
+          },
+          {
+            id: "mm-ap-3",
+            tipo: "retirada",
+            valor: 50,
+            descricao: "Remédio na farmácia",
+            data: dateInMonth(0, 12)
+          }
+        ],
         lancamentos: [
+          ...buildHistoryMonths("ap", 0.78),
           {
             id: "ap-1",
             tipo: "despesa",
-            titulo: "Curso de inglês (parcela)",
-            valor: 240,
-            data: isoDaysAgo(10),
-            categoriaId: "faculdade",
-            fonte: "bolsa",
-            recorrente: true,
-            status: "efetivado"
+            titulo: "Recarga transporte",
+            local: "Estação Metrô",
+            valor: 150,
+            data: dateInMonth(0, 5),
+            categoriaId: "transporte",
+            fonte: "vt",
+            status: "pago"
           },
           {
             id: "ap-2",
             tipo: "despesa",
-            titulo: "Plano de celular + internet",
-            valor: 85,
-            data: isoDaysAgo(1),
-            categoriaId: "fixos",
+            titulo: "Curso de inglês",
+            local: "Escola Idiomas",
+            valor: 240,
+            data: dateInMonth(0, 10),
+            categoriaId: "faculdade",
             fonte: "bolsa",
-            recorrente: true,
-            status: "pendente"
+            status: "pago"
           },
           {
             id: "ap-3",
             tipo: "despesa",
-            titulo: "Recarga Bilhete Único",
-            valor: 150,
-            data: isoDaysAgo(12),
-            categoriaId: "transporte",
-            fonte: "vt",
-            recorrente: false,
-            status: "efetivado"
+            titulo: "Marmitas da semana",
+            local: "Restaurante Central",
+            valor: 165,
+            data: isoDaysAgo(4),
+            categoriaId: "alimentacao",
+            fonte: "vr",
+            status: "pago"
           },
           {
             id: "ap-4",
             tipo: "despesa",
-            titulo: "Marmitas da semana",
-            valor: 165,
-            data: isoDaysAgo(6),
-            categoriaId: "alimentacao",
-            fonte: "vr",
-            recorrente: false,
-            status: "efetivado"
+            titulo: "Plano de celular + internet",
+            local: "App Operadora",
+            valor: 85,
+            data: dateInMonth(0, 29),
+            categoriaId: "fixos",
+            fonte: "bolsa",
+            status: "planejado"
           },
           {
             id: "ap-5",
             tipo: "despesa",
-            titulo: "Fone de ouvido (2/3 crédito)",
+            titulo: "Fone de ouvido (2/3)",
+            local: "Loja Online",
             valor: 110,
-            data: isoDaysAgo(4),
+            data: dateInMonth(0, 20),
             categoriaId: "outros",
             fonte: "credito",
-            recorrente: false,
-            status: "efetivado"
+            status: "pago"
           },
           {
             id: "ap-6",
             tipo: "despesa",
-            titulo: "Uber volta da faculdade",
-            valor: 38.5,
-            data: isoDaysAgo(2),
-            categoriaId: "transporte",
-            fonte: "bolsa",
-            recorrente: false,
-            status: "efetivado"
-          },
-          {
-            id: "ap-7",
-            tipo: "despesa",
-            titulo: "Pizza com o pessoal",
+            titulo: "Pizza com a turma",
+            local: "Pizzaria do Bairro",
             valor: 64,
-            data: isoDaysAgo(3),
+            data: isoDaysAgo(2),
             categoriaId: "lazer",
             fonte: "bolsa",
-            recorrente: false,
-            status: "efetivado"
-          },
-          {
-            id: "ap-8",
-            tipo: "despesa",
-            titulo: "Xerox e encadernação",
-            valor: 32,
-            data: isoDaysAgo(0),
-            categoriaId: "faculdade",
-            fonte: "bolsa",
-            recorrente: false,
-            status: "efetivado"
+            status: "pago"
           }
         ]
       };
@@ -135,20 +217,18 @@
       return {
         perfil: {
           nome: "Seu nome",
-          estagioArea: "Estágio · Configure na aba Minha bolsa",
+          estagioArea: "Estágio · Configure em Metas & Bolsa",
           valorBolsa: 1200,
           diaPagamento: 5,
           valorVR: 400,
           valorVT: 200,
-          ocultarValores: false,
-          tema: "claro"
+          ocultarValores: false
         },
         meta: {
           titulo: "Primeira reserva do estágio",
-          valorAlvo: 1000,
-          valorGuardado: 0,
-          guardadoNoMes: 0
+          valorAlvo: 1000
         },
+        metaMovimentos: [],
         lancamentos: []
       };
     }
@@ -162,125 +242,157 @@
         diaPagamento: 5,
         valorVR: 480,
         valorVT: 220,
-        ocultarValores: false,
-        tema: "claro"
+        ocultarValores: false
       },
       meta: {
         titulo: "Reserva do estágio",
-        valorAlvo: 1200,
-        valorGuardado: 450,
-        guardadoNoMes: 150
+        valorAlvo: 1200
       },
+      metaMovimentos: [
+        {
+          id: "mm-pd-1",
+          tipo: "deposito",
+          valor: 300,
+          descricao: "Guardado dos meses anteriores",
+          data: dateInMonth(-1, 25)
+        },
+        {
+          id: "mm-pd-2",
+          tipo: "deposito",
+          valor: 200,
+          descricao: "Separei ao receber a bolsa",
+          data: dateInMonth(0, 6)
+        },
+        {
+          id: "mm-pd-3",
+          tipo: "retirada",
+          valor: 50,
+          descricao: "Taxa de prova na faculdade",
+          data: dateInMonth(0, 14)
+        }
+      ],
       lancamentos: [
+        ...buildHistoryMonths("pd", 1),
         {
           id: "pd-1",
-          tipo: "receita",
-          titulo: "Freela ajuste de site",
-          valor: 220,
-          data: isoDaysAgo(7),
-          categoriaId: "freela",
-          fonte: "bolsa",
-          recorrente: false,
-          status: "efetivado"
+          tipo: "despesa",
+          titulo: "Recarga Bilhete Único",
+          local: "App Bilhete Único",
+          valor: 160,
+          data: dateInMonth(0, 5),
+          categoriaId: "transporte",
+          fonte: "vt",
+          status: "pago"
         },
         {
           id: "pd-2",
-          tipo: "despesa",
-          titulo: "Mensalidade / taxa faculdade",
-          valor: 290,
-          data: isoDaysAgo(9),
-          categoriaId: "faculdade",
+          tipo: "receita",
+          titulo: "Freela ajuste de site",
+          local: "Cliente remoto",
+          valor: 220,
+          data: dateInMonth(0, 8),
+          categoriaId: "freela",
           fonte: "bolsa",
-          recorrente: true,
-          status: "efetivado"
+          status: "pago"
         },
         {
           id: "pd-3",
           tipo: "despesa",
-          titulo: "Internet + celular",
-          valor: 95,
-          data: isoDaysAgo(2),
-          categoriaId: "fixos",
+          titulo: "Mensalidade / taxa faculdade",
+          local: "Portal da Faculdade",
+          valor: 290,
+          data: dateInMonth(0, 10),
+          categoriaId: "faculdade",
           fonte: "bolsa",
-          recorrente: true,
-          status: "pendente"
+          status: "pago"
         },
         {
           id: "pd-4",
           tipo: "despesa",
-          titulo: "Spotify + streaming",
-          valor: 34.9,
+          titulo: "Almoços perto do estágio",
+          local: "Restaurante Sabor",
+          valor: 158,
           data: isoDaysAgo(5),
-          categoriaId: "lazer",
-          fonte: "credito",
-          recorrente: true,
-          status: "pendente"
+          categoriaId: "alimentacao",
+          fonte: "vr",
+          status: "pago"
         },
         {
           id: "pd-5",
           tipo: "despesa",
-          titulo: "Recarga Bilhete Único",
-          valor: 160,
-          data: isoDaysAgo(11),
-          categoriaId: "transporte",
-          fonte: "vt",
-          recorrente: false,
-          status: "efetivado"
-        },
-        {
-          id: "pd-6",
-          tipo: "despesa",
-          titulo: "Almoço perto do escritório",
-          valor: 142,
-          data: isoDaysAgo(6),
-          categoriaId: "alimentacao",
-          fonte: "vr",
-          recorrente: false,
-          status: "efetivado"
-        },
-        {
-          id: "pd-7",
-          tipo: "despesa",
           titulo: "Bandejão (semana)",
+          local: "Restaurante Universitário",
           valor: 25,
           data: isoDaysAgo(3),
           categoriaId: "alimentacao",
           fonte: "bolsa",
-          recorrente: false,
-          status: "efetivado"
+          status: "pago"
+        },
+        {
+          id: "pd-6",
+          tipo: "despesa",
+          titulo: "Cinema e lanche",
+          local: "Shopping Center",
+          valor: 78,
+          data: isoDaysAgo(2),
+          categoriaId: "lazer",
+          fonte: "credito",
+          status: "pago"
+        },
+        {
+          id: "pd-7",
+          tipo: "despesa",
+          titulo: "Café + pão de queijo",
+          local: "Padaria da Esquina",
+          valor: 14.5,
+          data: isoDaysAgo(0),
+          categoriaId: "alimentacao",
+          fonte: "bolsa",
+          status: "pago"
         },
         {
           id: "pd-8",
           tipo: "despesa",
-          titulo: "Café + pão de queijo",
-          valor: 14.5,
-          data: isoDaysAgo(1),
-          categoriaId: "alimentacao",
+          titulo: "Internet + celular",
+          local: "App Operadora",
+          valor: 95,
+          data: dateInMonth(0, 29),
+          categoriaId: "fixos",
           fonte: "bolsa",
-          recorrente: false,
-          status: "efetivado"
+          status: "planejado"
         },
         {
           id: "pd-9",
           tipo: "despesa",
-          titulo: "Cinema e lanche sábado",
-          valor: 78,
-          data: isoDaysAgo(4),
+          titulo: "Streaming de música",
+          local: "Cobrança automática",
+          valor: 21.9,
+          data: dateInMonth(0, 30),
           categoriaId: "lazer",
           fonte: "credito",
-          recorrente: false,
-          status: "efetivado"
+          status: "planejado"
         },
         {
           id: "pd-10",
           tipo: "despesa",
-          titulo: "Impressão trabalho em grupo",
-          valor: 19,
-          data: isoDaysAgo(0),
+          titulo: "Recarga transporte próximo mês",
+          local: "App Bilhete Único",
+          valor: 160,
+          data: dateInMonth(1, 5),
+          categoriaId: "transporte",
+          fonte: "vt",
+          status: "planejado"
+        },
+        {
+          id: "pd-11",
+          tipo: "despesa",
+          titulo: "Mensalidade / taxa faculdade",
+          local: "Portal da Faculdade",
+          valor: 290,
+          data: dateInMonth(1, 10),
           categoriaId: "faculdade",
           fonte: "bolsa",
-          recorrente: false,
-          status: "efetivado"
+          status: "planejado"
         }
       ]
     };
@@ -288,6 +400,7 @@
 
   window.BOLSO_DATA = {
     CATEGORIES,
-    getSeedScenario
+    getSeedScenario,
+    ymWithOffset
   };
 })();
