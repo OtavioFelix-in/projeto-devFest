@@ -12,7 +12,4 @@ python3 -m http.server 8000
 
 ## Estrutura
 
-- `index.html` — layout e modal de lançamento
-- `styles.css` — tema claro/escuro e responsividade
-- `data.js` — categorias e cenários de demonstração
-- `app.js` — estado, cálculos e renderização
+Tudo fica em um arquivo só, o `index.html`: o HTML, o CSS (no `<style>`), os dados de exemplo e a lógica (nos `<script>`) e o logo (embutido como imagem SVG). Só o Chart.js, usado nos gráficos, vem de fora, pelo CDN do jsDelivr.
